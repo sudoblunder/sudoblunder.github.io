@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GESDA Newsletter CMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1f3c;--teal:#00a9a5;--gold:#c9a84c;
+  --bg:#f4f3ef;--panel:#fff;--border:#e2e0da;
+  --muted:#8a8880;--danger:#c0392b;--green:#27ae60;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;
+  --serif:'Fraunces',Georgia,serif;--sw:440px;--r:5px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--navy);display:flex;flex-direction:column}
+.topbar{height:50px;background:var(--navy);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;border-bottom:2px solid var(--teal)}
+.topbar img{height:20px}.topbar-title{font-family:var(--serif);font-size:14px;font-weight:300;color:rgba(255,255,255,.65)}.topbar-title strong{color:#fff;font-weight:600}.ts{flex:1}.ttag{font-family:var(--mono);font-size:9px;color:var(--teal);letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,169,165,.35);padding:3px 8px;border-radius:3px}
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sbscroll{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;display:flex;flex-direction:column;gap:7px}
+.sbfoot{flex-shrink:0;padding:11px 12px;border-top:1px solid var(--border);display:flex;gap:7px}
+.card{border:2px solid var(--border);border-radius:var(--r)}.card.off{opacity:.42}
+.chead{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg);user-select:none;border-radius:var(--r) var(--r) 0 0}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.clbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;flex:1}
+.ontog{font-size:10px;padding:2px 8px;border-radius:3px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--muted);transition:all .15s;flex-shrink:0}.ontog.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.carr{font-size:10px;color:var(--muted);cursor:pointer;padding:2px 5px;border:none;background:none;transition:transform .2s;flex-shrink:0}.carr.open{transform:rotate(180deg)}
+.cbody{padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}.cbody.hide{display:none}
+.field{display:flex;flex-direction:column;gap:3px}.frow{display:flex;gap:6px}.frow .field{flex:1;min-width:0}
+label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=url],textarea{font-family:var(--sans);font-size:12px;color:var(--navy);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 9px;width:100%;transition:border-color .15s,box-shadow .15s;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,169,165,.1);background:#fff}
+textarea{min-height:54px;line-height:1.45}
+.rep{border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:opacity .15s}
+.rep.drag-over{border:2px dashed var(--teal)}
+.rep-container{display:flex;flex-direction:column;gap:6px}
+.reph{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg)}
+
+.rept{font-size:11px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--navy)}
+.drag-handle{font-size:15px;color:var(--teal);cursor:grab;flex-shrink:0;line-height:1;padding:2px 6px;user-select:none;background:rgba(0,169,165,.08);border-radius:3px;margin-left:4px}.drag-handle:hover{background:rgba(0,169,165,.18)}
+.drag-handle:active{cursor:grabbing}
+.repb{padding:10px;border-top:1px solid var(--border);background:#fff;display:flex;flex-direction:column;gap:7px}
+.acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.ichk{display:flex;align-items:center;gap:7px;cursor:pointer}.ichk input{accent-color:var(--teal)}.ichk span{font-size:11px;color:var(--muted)}.ifields{margin-top:3px;display:flex;flex-direction:column;gap:5px}
+.btn{font-family:var(--sans);font-size:11px;font-weight:600;border:none;border-radius:4px;cursor:pointer;padding:7px 13px;transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btnp{background:var(--navy);color:#fff}.btnp:hover{background:#16325a}
+.btnc{background:var(--teal);color:#fff;flex:1}.btnc:hover{background:#008f8b}.btnc.ok{background:var(--green)}
+.btng{background:var(--bg);color:var(--muted);border:1px solid var(--border)}.btng:hover{background:var(--border);color:var(--navy)}
+.btnd{background:none;color:var(--danger);border:1px solid rgba(192,57,43,.2)}.btnd:hover{background:rgba(192,57,43,.06)}
+.btnadd{background:none;color:var(--teal);border:1px dashed var(--teal);width:100%;justify-content:center;padding:6px}.btnadd:hover{background:rgba(0,169,165,.06)}
+.btnsm{padding:4px 9px;font-size:10px}
+.pane{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#e8e6e0}
+.pbar{padding:9px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #d4d2cc;background:#eeece8;flex-shrink:0}
+.plbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.zg{display:flex;gap:3px;margin-left:auto}.zb{font-family:var(--mono);font-size:10px;background:#fff;border:1px solid var(--border);border-radius:3px;padding:3px 9px;cursor:pointer;color:var(--navy)}.zb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pscroll{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;justify-content:center;padding:20px 14px;scrollbar-width:thin}
+iframe{border:none;border-radius:4px;box-shadow:0 4px 28px rgba(0,0,0,.16);background:#fff;transition:width .25s}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--navy);color:#fff;font-size:12px;font-weight:500;padding:8px 18px;border-radius:20px;border-left:3px solid var(--teal);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9999;white-space:nowrap}
+
+/* Settings / Send modal */
+.overlay{position:fixed;inset:0;background:rgba(13,31,60,.55);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:8px;padding:28px;width:440px;max-width:94vw;box-shadow:0 8px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:16px}
+.modal-title{font-size:14px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+.modal-sub{font-size:11px;color:var(--muted);line-height:1.5;margin-top:-8px}
+.modal-sep{border:none;border-top:1px solid var(--border);margin:0}
+.modal-row{display:flex;flex-direction:column;gap:4px}
+.modal-row label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.modal-row input,.modal-row select{font-family:var(--sans);font-size:12px;color:var(--navy);background:var(--ui-bg,#f4f3ef);border:1px solid var(--border);border-radius:4px;padding:7px 10px;width:100%}
+.modal-row input:focus,.modal-row select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,169,165,.1)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.status-box{font-size:12px;padding:10px 12px;border-radius:4px;line-height:1.5;display:none}
+.status-box.ok{background:#eafaf1;color:#1a7040;border:1px solid #a8e6c0;display:block}
+.status-box.err{background:#fdf2f2;color:#922b21;border:1px solid #f5b7b1;display:block}
+.status-box.info{background:#eaf4ff;color:#1a4a7a;border:1px solid #a8d0f0;display:block}
+.gear-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.5);font-size:18px;padding:0 4px;transition:color .15s;line-height:1}
+.gear-btn:hover{color:#fff}
+.send-btn{background:var(--teal);color:#fff;border:none;border-radius:4px;font-family:var(--sans);font-size:11px;font-weight:600;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+.send-btn:hover{background:#008f8b}
+.send-btn:disabled{background:#aaa;cursor:not-allowed}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.overlay{position:fixed;inset:0;background:rgba(13,31,60,.55);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:8px;padding:28px;width:440px;max-width:94vw;box-shadow:0 8px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:14px}
+.modal-title{font-size:14px;font-weight:700;color:var(--navy)}
+.modal-sub{font-size:11px;color:var(--muted);line-height:1.5;margin-top:-6px}
+.modal-sep{border:none;border-top:1px solid var(--border);margin:0}
+.modal-row{display:flex;flex-direction:column;gap:4px}
+.modal-row label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.modal-row input,.modal-row select{font-family:var(--sans);font-size:12px;color:var(--navy);background:#f4f3ef;border:1px solid var(--border);border-radius:4px;padding:7px 10px;width:100%}
+.modal-row input:focus,.modal-row select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,169,165,.1)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.sbox{font-size:12px;padding:10px 12px;border-radius:4px;line-height:1.5;display:none}
+.sbox.ok{background:#eafaf1;color:#1a7040;border:1px solid #a8e6c0;display:block}
+.sbox.err{background:#fdf2f2;color:#922b21;border:1px solid #f5b7b1;display:block}
+.sbox.info{background:#eaf4ff;color:#1a4a7a;border:1px solid #a8d0f0;display:block}
+.gbtn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.5);font-size:18px;padding:0 4px;line-height:1;transition:color .15s}
+.gbtn:hover{color:#fff}
+.sndbtn{background:var(--teal);color:#fff;border:none;border-radius:4px;font-family:var(--sans);font-size:11px;font-weight:600;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s;white-space:nowrap}
+.sndbtn:hover{background:#008f8b}
+.sndbtn:disabled{background:#aaa;cursor:not-allowed}
+
+.hint{font-size:9px;color:var(--muted);line-height:1.5;font-family:var(--mono)}
+.seclbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img src="https://mcusercontent.com/9058faa9da936febedb43365c/images/3c5c623f-d50e-fca6-1ba6-8b80c321a47e.png" alt="GESDA"/>
+  <span class="topbar-title"><strong>Newsletter</strong> CMS</span>
+  <div class="ts"></div>
+  <span class="ttag">Option A · Mailchimp</span>
+  <button class="gear-btn" onclick="openSettings()" title="Mailchimp settings">⚙</button>
+</div>
+<div class="main">
+  <div class="sidebar">
+    <div class="sbscroll" id="sb"></div>
+    <div class="sbfoot">
+      <button class="btn btng" onclick="resetAll()">&#8634; Reset</button>
+      <button class="btn btnp" onclick="refresh()">&#8635; Preview</button>
+      <button class="btn btnc" id="cbtn" onclick="copyHTML()">&#8856; Copy HTML</button>
+      <button class="sndbtn" onclick="openSend()">&#9993; Mailchimp</button>
+      <button class="send-btn" onclick="openSend()" title="Create draft in Mailchimp">&#9993; Send to Mailchimp</button>
+    </div>
+  </div>
+  <div class="pane">
+    <div class="pbar">
+      <span class="plbl">Live Preview</span>
+      <div class="zg">
+        <button class="zb on" id="zd" onclick="setZoom('d')">Desktop</button>
+        <button class="zb" id="zm" onclick="setZoom('m')">Mobile</button>
+      </div>
+    </div>
+    <div class="pscroll">
+      <iframe id="pf" width="700" style="height:900px;"></iframe>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── Email palette (no template literals — plain string constants) ──────────────
+var eN='#0d1f3c',eT='#00a9a5',eG='#c9a84c',eW='#ffffff',eRULE='#ddddd5',eBC='#3d3d4f',eMU='#4b5563',eBG='#ececea';
+var eHD='#7a8faa',eHR='#1a3050',eBL='#dce6f0',eFT='#6b7d94';
+var eSAN='font-family:Arial,Helvetica,sans-serif';
+var eSER="font-family:Georgia,'Times New Roman',serif";
+var eLOGO='https://mcusercontent.com/9058faa9da936febedb43365c/images/3c5c623f-d50e-fca6-1ba6-8b80c321a47e.png';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+function defaultState() {
+  return {
+    header: { open:true, date:'May 2026' },
+    hero: { open:true,
+      headline:'From the deep seas to\n<b: nuclear stress tests> \u2014\nscience at the frontier of diplomacy',
+      bullets:[
+        'A landmark high-seas treaty promises to share the ocean\u2019s genetic bounty with all of humanity',
+        'GESDA at Davos, Vienna, and New Delhi: anticipatory diplomacy goes global',
+        'The NPT under pressure: how AI and emerging tech are redrawing nuclear strategy'
+      ]
+    },
+    nova: { on:true, open:true, label:'NOVA', sub:'Science diplomacy stories brought to you by GESDA', imgUrl:'https://mcusercontent.com/9058faa9da936febedb43365c/images/63a5b433-6c43-b300-7057-f88cf99c2eb7.jpeg', imgAlt:'Container vessel at sea',
+      items:[{title:'Deep Interests in the Ocean: The High Seas Treaty\u2019s Quiet Revolution',
+        body:'The abysses are not only a reservoir of minerals. They are a vast archive of biological innovation. A landmark treaty, now in force, attempts for the first time to ensure that what is extracted from international waters benefits all of humanity. This is the first episode of our series on the high seas.',
+        lt:'nova.news',url:'http://gesda.global',imgUrl:'',imgAlt:''}]
+    },
+    gesda: { on:true, open:true, label:'At GESDA', sub:'Latest updates from us', imgUrl:'', imgAlt:'', items:[
+      {title:'At the World Economic Forum',
+        body:'GESDA made its World Economic Forum debut this year, convening three events that put frontier science at the centre of global leadership discussions: a high-level panel on science as a driver of economic growth; a workshop drawing fifty senior executives and policymakers; and a session on \u201cQuantum for All\u201d alongside UNESCO, CERN, and Microsoft.',
+        lt:'ethz.ch',url:'https://ethambassadors.ethz.ch/2026/01/22/when-science-and-diplomacy-meet-in-davos/',imgUrl:'',imgAlt:''},
+      {title:'GESDA at the Heart of OSCE',
+        body:'Switzerland has placed technology anticipation at the heart of its 2026 OSCE chairmanship. Michael Hengartner, President of the ETH Board and Chair of the GESDA Academic Forum, launched the initiative in Vienna on 28 January.',
+        lt:'gesda.global',url:'https://www.gesda.global/',imgUrl:'',imgAlt:''},
+      {title:'India and Switzerland Brought Anticipatory Science Diplomacy to New Delhi',
+        body:'The Office of the Principal Scientific Adviser, the Embassy of Switzerland, and GESDA co-hosted an Anticipatory Leadership Lab. Sixty experts gathered to discuss how quantum computing, AI, synthetic biology, and neurotechnology are set to reshape society.',
+        lt:'thehindu.com',url:'https://www.thehindu.com/sci-tech/science/scientists-diplomats-should-discuss-evolution-of-quantum-computing-marilyne-andersen/article70712589.ece',imgUrl:'',imgAlt:''}
+    ]},
+    news: { on:true, open:true, label:'In the News', sub:'Science diplomacy in the world press', imgUrl:'', imgAlt:'', items:[
+      {bold:'The international nuclear order faces a stress test.',
+        body:'The treaty that has long anchored global non-proliferation efforts is under strained review at the UN General Assembly. The accelerating pace of scientific and technological change threatens to redraw the strategic calculus.',
+        lt:'nytimes.com',url:'https://www.nytimes.com/2026/04/12/technology/china-russia-us-ai-weapons.html',imgUrl:'',imgAlt:''},
+      {bold:'Early Signs of a US Brain Drain.',
+        body:'The number of US-based applicants for European Research Council early-career grants has nearly tripled in two years, from 60 in 2024 to 116 in 2025 to 169 in 2026.',
+        lt:'statnews.com',url:'https://www.statnews.com/2025/12/17/research-cuts-fuel-scientific-brain-drain-american-science-shattered/',imgUrl:'',imgAlt:''},
+      {bold:'Johns Hopkins\u2019 Science Diplomacy Summit.',
+        body:'It is becoming the main annual convening in the field outside Geneva, drawing scholars and practitioners from 40+ countries across 70+ sessions.',
+        lt:'Johns Hopkins University',url:'https://washingtondc.jhu.edu/events/series-forums/johns-hopkins-science-diplomacy-summit/',imgUrl:'',imgAlt:''},
+      {bold:'China\u2019s Bid to Set the Global AI Rules.',
+        body:'Beijing has established the World AI Cooperation Organisation (WAICO) and the Global AI Governance Initiative (GAIGI), seeking to expand its AI governance paradigms in developing economies.',
+        lt:'Observer Research Foundation',url:'https://www.orfonline.org/research/china-s-global-governance-initiatives-diplomacy-intelligence-convergence',imgUrl:'',imgAlt:''}
+    ]}
+  };
+}
+var S = defaultState();
+
+// ── DOM helpers ───────────────────────────────────────────────────────────────
+function el(tag,cls) { var e=document.createElement(tag); if(cls) e.className=cls; return e; }
+
+function mkField(lbl,type,val,cb) {
+  var w=el('div','field'), l=el('label'), inp;
+  l.textContent=lbl; w.appendChild(l);
+  if(type==='textarea') { inp=el('textarea'); inp.value=val; }
+  else { inp=el('input'); inp.type=type; inp.value=val; }
+  inp.oninput=function(){cb(inp.value);};
+  w.appendChild(inp); return w;
+}
+
+function mkLabelEditor(labelVal, subVal, onLabel, onSub, defaultLabel, defaultSub) {
+  var panel = el('div');
+  panel.style.cssText='display:none;flex-direction:column;gap:6px;padding:8px 10px;background:#f0fafa;border:1px solid rgba(0,169,165,.2);border-radius:4px;margin-bottom:2px;';
+
+  // Label field with ref
+  var lf = mkField('Section label','text',labelVal,onLabel);
+  var li = lf.querySelector('input');
+  panel.appendChild(lf);
+
+  // Subtitle field with ref
+  var sf = mkField('Section subtitle','text',subVal,onSub);
+  var si = sf.querySelector('input');
+  panel.appendChild(sf);
+
+  // Reset to default button
+  var rst = el('button','btn btng btnsm');
+  rst.textContent='Reset to default';
+  rst.style.cssText='font-size:9px;padding:2px 7px;align-self:flex-start;';
+  rst.onclick=function(e){
+    e.stopPropagation();
+    li.value=defaultLabel; onLabel(defaultLabel);
+    si.value=defaultSub;   onSub(defaultSub);
+  };
+  panel.appendChild(rst);
+
+  var tog = el('button','btn btng btnsm');
+  tog.textContent='Edit label';
+  tog.style.cssText='font-size:9px;padding:2px 7px;margin-left:auto;';
+  tog.onclick=function(e){
+    e.stopPropagation();
+    var open = panel.style.display!=='none';
+    panel.style.display=open?'none':'flex';
+    tog.textContent=open?'Edit label':'Done';
+    tog.style.background=open?'':'var(--teal)';
+    tog.style.color=open?'':'#fff';
+    tog.style.borderColor=open?'':'var(--teal)';
+  };
+  return {tog:tog, panel:panel};
+}
+
+function mkRow() {
+  var row=el('div','frow');
+  for(var i=0;i<arguments.length;i++) row.appendChild(arguments[i]);
+  return row;
+}
+
+function mkImgToggle(item) {
+  var wrap=el('div');
+  var uid='ic'+Math.random().toString(36).slice(2);
+  var lbl=el('label','ichk'), chk=el('input');
+  chk.type='checkbox'; chk.id=uid; chk.checked=!!item.imgUrl;
+  var sp=el('span'); sp.textContent='Add image above this item';
+  lbl.appendChild(chk); lbl.appendChild(sp); wrap.appendChild(lbl);
+  var ifields=el('div','ifields');
+  ifields.style.display=item.imgUrl?'flex':'none';
+  ifields.appendChild(mkField('Image URL','url',item.imgUrl||'',function(v){item.imgUrl=v;refresh();}));
+  ifields.appendChild(mkField('Alt text','text',item.imgAlt||'',function(v){item.imgAlt=v;refresh();}));
+  chk.onchange=function(){
+    ifields.style.display=chk.checked?'flex':'none';
+    if(!chk.checked){item.imgUrl='';item.imgAlt='';refresh();}
+  };
+  wrap.appendChild(ifields); return wrap;
+}
+
+function mkRepItem(items, i, titleKey, allowAdd) {
+  var item=items[i];
+  var rep=el('div','rep');
+  rep.draggable=true;
+  rep.dataset.idx=i;
+
+  // Header: drag handle on left, title input inline
+  var rh=el('div','reph'); rh.style.cursor='default';
+  var drag=el('span','drag-handle'); drag.textContent='☰'; drag.title='Drag to reorder';
+  var tinp=el('input'); tinp.type='text';
+  tinp.style.cssText='font-weight:600;font-size:12px;flex:1;min-width:0;background:transparent;border:none;outline:none;padding:0;color:var(--navy);font-family:var(--sans);';
+  tinp.placeholder=titleKey==='bold'?'Bold title...':'Title...';
+  tinp.value=item[titleKey]||'';
+  tinp.oninput=function(){ item[titleKey]=tinp.value; refresh(); };
+  tinp.onclick=function(e){ e.stopPropagation(); };
+  rh.appendChild(drag); rh.appendChild(tinp);
+  rep.appendChild(rh);
+
+  var rb=el('div','repb');
+  // Body textarea — auto-expands to fit content, no fixed min-height
+  (function(){
+    var bw=el('div','field');
+    var bl=el('label'); bl.textContent='Body';
+    var bta=el('textarea');
+    bta.style.cssText='min-height:0;height:auto;overflow:hidden;resize:none;';
+    bta.value=item.body||'';
+    function autosize(){ bta.style.height='0'; bta.style.height=bta.scrollHeight+'px'; }
+    bta.oninput=function(){ item.body=bta.value; autosize(); refresh(); };
+    bw.appendChild(bl); bw.appendChild(bta);
+    rb.appendChild(bw);
+    // Run autosize after element is in DOM
+    setTimeout(autosize, 0);
+  })();
+  rb.appendChild(mkRow(
+    mkField('Link text','text',item.lt||'',function(v){item.lt=v;refresh();}),
+    mkField('Link URL','url',item.url||'',function(v){item.url=v;refresh();})
+  ));
+
+  var acts=el('div','acts');
+  if(i>0) {
+    var u=el('button','btn btng btnsm'); u.textContent='↑';
+    (function(idx){
+      u.onclick=function(){
+        var t=items[idx]; items[idx]=items[idx-1]; items[idx-1]=t;
+        var parent=rep.parentNode;
+        var prev=rep.previousSibling;
+        while(prev && !prev.classList.contains('rep')) prev=prev.previousSibling;
+        if(prev){ parent.insertBefore(rep, prev); }
+        var reps=parent.querySelectorAll('.rep');
+        // numbers removed
+        refresh();
+      };
+    })(i);
+    acts.appendChild(u);
+  }
+  if(i<items.length-1) {
+    var d=el('button','btn btng btnsm'); d.textContent='↓';
+    (function(idx){
+      d.onclick=function(){
+        var t=items[idx]; items[idx]=items[idx+1]; items[idx+1]=t;
+        var parent=rep.parentNode;
+        var next=rep.nextSibling;
+        while(next && !next.classList.contains('rep')) next=next.nextSibling;
+        if(next){ parent.insertBefore(next, rep); }
+        var reps=parent.querySelectorAll('.rep');
+        // numbers removed
+        refresh();
+      };
+    })(i);
+    acts.appendChild(d);
+  }
+  if(items.length>1) {
+    var rm=el('button','btn btnd btnsm'); rm.textContent='✕ Remove';
+    (function(idx){
+      rm.onclick=function(){
+        items.splice(idx,1);
+        var parent=rep.parentNode;
+        parent.removeChild(rep);
+        // Update numbering labels
+        var reps=parent.querySelectorAll('.rep');
+        // numbers removed
+        refresh();
+      };
+    })(i);
+    acts.appendChild(rm);
+  }
+
+  rb.appendChild(acts);
+  rep.appendChild(rb);
+  return rep;
+}
+
+function mkRepList(items, titleKey, allowAdd) {
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<items.length;i++) frag.appendChild(mkRepItem(items,i,titleKey,allowAdd));
+  return frag;
+}
+
+function wireDrag(container, items) {
+  var dragging=null;
+  container.querySelectorAll('.rep').forEach(function(rep) {
+    rep.addEventListener('dragstart',function(e){
+      dragging=rep;
+      rep.style.opacity='.4';
+      e.dataTransfer.effectAllowed='move';
+    });
+    rep.addEventListener('dragend',function(){
+      rep.style.opacity='';
+      dragging=null;
+      container.querySelectorAll('.rep').forEach(function(r,k){ r.querySelector('.repn').textContent=k+1; });
+      refresh();
+    });
+    rep.addEventListener('dragover',function(e){
+      e.preventDefault();
+      if(!dragging||dragging===rep) return;
+      var rect=rep.getBoundingClientRect();
+      var mid=rect.top+rect.height/2;
+      if(e.clientY<mid) { container.insertBefore(dragging,rep); }
+      else { container.insertBefore(dragging,rep.nextSibling); }
+      // Sync items[] array to match DOM order
+      var reps=[].slice.call(container.querySelectorAll('.rep'));
+      var reordered=reps.map(function(r){ return items[parseInt(r.dataset.idx)]; });
+      reordered.forEach(function(it,k){ items[k]=it; });
+      reps.forEach(function(r,k){ r.dataset.idx=k; });
+    });
+  });
+}
+
+function mkCard(id, dotColor, label, hasToggle, bodyFn, headExtra) {
+  var sec=S[id];
+  var div=el('div','card'+(hasToggle&&!sec.on?' off':''));
+  div.style.borderColor=dotColor;
+  var head=el('div','chead');
+  head.style.borderBottom='2px solid '+dotColor;
+  var dot=el('span','dot'); dot.style.background=dotColor;
+  var lbl=el('span','clbl'); lbl.textContent=label;
+  head.appendChild(dot); head.appendChild(lbl);
+  if(headExtra) head.appendChild(headExtra);
+  if(hasToggle) {
+    var tog=el('button','ontog '+(sec.on?'on':'')); tog.textContent=sec.on?'ON':'OFF';
+    (function(s){
+      tog.onclick=function(e){e.stopPropagation();s.on=!s.on;renderSB();refresh();};
+    })(sec);
+    head.appendChild(tog);
+  }
+  var arr=el('button','carr '+(sec.open?'open':'')); arr.textContent='\u25bc';
+  (function(s){
+    arr.onclick=function(e){e.stopPropagation();s.open=!s.open;renderSB();};
+  })(sec);
+  head.appendChild(arr);
+  div.appendChild(head);
+  var body=el('div','cbody'+(sec.open?'':' hide'));
+  bodyFn(body);
+  div.appendChild(body);
+  return div;
+}
+
+// ── Sidebar render ─────────────────────────────────────────────────────────────
+function renderSB() {
+  var sb=document.getElementById('sb');
+  sb.innerHTML='';
+
+  // HEADER (no toggle)
+  sb.appendChild(mkCard('header','#7a8faa','Header',false,function(body) {
+    body.appendChild(mkField('Date','text',S.header.date,function(v){S.header.date=v;refresh();}));
+  }));
+
+  // HERO (no toggle, self-contained — avoids mkCard scoping issues)
+  (function() {
+    var sec = S.hero;
+    var div = el('div','card');
+    var head = el('div','chead');
+    head.style.borderBottom='2px solid #0d1f3c';
+    div.style.borderColor='#0d1f3c';
+    var dot = el('span','dot'); dot.style.background='#0d1f3c';
+    var lbl = el('span','clbl'); lbl.textContent='Hero';
+    head.appendChild(dot); head.appendChild(lbl);
+    var arr = el('button','carr '+(sec.open?'open':'')); arr.textContent='▼';
+    head.appendChild(arr);
+    div.appendChild(head);
+
+    var cbody = el('div','cbody'+(sec.open?'':' hide'));
+
+    // Headline
+    var hl = el('label'); hl.textContent='Headline — Enter for line break, <b: text> for teal italic';
+    cbody.appendChild(hl);
+    var hta = el('textarea');
+    hta.style.cssText='min-height:80px;font-family:var(--mono);font-size:12px;';
+    hta.value = sec.headline;
+    hta.oninput = function(){ sec.headline=hta.value; refresh(); };
+    cbody.appendChild(hta);
+    var hint = el('div','hint');
+    hint.textContent='e.g. From the deep seas to\n<b: nuclear stress tests> —\nscience at the frontier of diplomacy';
+    cbody.appendChild(hint);
+
+    // Bullets
+    var blbl = el('div','seclbl'); blbl.textContent='Digest Bullets'; cbody.appendChild(blbl);
+
+    var addB = el('button','btn btnadd btnsm'); addB.textContent='+ Add bullet';
+    addB.onclick = function(){ sec.bullets.push(''); renderBullets(); refresh(); };
+    cbody.appendChild(addB);
+
+    function renderBullets() {
+      // Remove all bullet rep items (between blbl and addB)
+      var node = blbl.nextSibling;
+      while(node && node !== addB) { var next=node.nextSibling; node.remove(); node=next; }
+      // Re-insert
+      sec.bullets.forEach(function(b, idx) {
+        var rep = el('div','rep');
+        var rh  = el('div','reph');
+        var rn  = el('span','repn'); rn.textContent = idx+1;
+        var rt  = el('span','rept'); rt.textContent = b||('Bullet '+(idx+1));
+        var ra  = el('span','repa'); ra.textContent = '▼';
+        rh.appendChild(rn); rh.appendChild(rt); rh.appendChild(ra);
+        rep.appendChild(rh);
+        var rb = el('div','repb hide');
+        var ta = el('textarea'); ta.value = b;
+        (function(i){
+          ta.oninput=function(){ sec.bullets[i]=ta.value; rt.textContent=ta.value||('Bullet '+(i+1)); refresh(); };
+        })(idx);
+        rb.appendChild(ta);
+        var acts = el('div','acts');
+        if(idx>0){
+          var u=el('button','btn btng btnsm'); u.textContent='↑';
+          (function(i){ u.onclick=function(){ var t=sec.bullets[i]; sec.bullets[i]=sec.bullets[i-1]; sec.bullets[i-1]=t; renderBullets(); refresh(); }; })(idx);
+          acts.appendChild(u);
+        }
+        if(idx<sec.bullets.length-1){
+          var d=el('button','btn btng btnsm'); d.textContent='↓';
+          (function(i){ d.onclick=function(){ var t=sec.bullets[i]; sec.bullets[i]=sec.bullets[i+1]; sec.bullets[i+1]=t; renderBullets(); refresh(); }; })(idx);
+          acts.appendChild(d);
+        }
+        if(sec.bullets.length>1){
+          var rm=el('button','btn btnd btnsm'); rm.textContent='✕ Remove';
+          (function(i){ rm.onclick=function(){ sec.bullets.splice(i,1); renderBullets(); refresh(); }; })(idx);
+          acts.appendChild(rm);
+        }
+        rb.appendChild(acts);
+        rep.appendChild(rb);
+        rh.onclick=function(){ rb.classList.toggle('hide'); ra.classList.toggle('open'); };
+        cbody.insertBefore(rep, addB);
+      });
+    }
+
+    arr.onclick=function(e){ e.stopPropagation(); sec.open=!sec.open; cbody.classList.toggle('hide'); arr.classList.toggle('open'); };
+    div.appendChild(cbody);
+    sb.appendChild(div);
+    renderBullets();
+  })();
+
+  // NOVA
+  var novaLE=mkLabelEditor(S.nova.label,S.nova.sub,function(v){S.nova.label=v;refresh();},function(v){S.nova.sub=v;refresh();},'NOVA','Science diplomacy stories brought to you by GESDA');
+  sb.appendChild(mkCard('nova','#00a9a5','NOVA',true,function(body) {
+    body.appendChild(novaLE.panel);
+    body.appendChild(mkField('Section image URL','url',S.nova.imgUrl,function(v){S.nova.imgUrl=v;refresh();}));
+    body.appendChild(mkField('Image alt text','text',S.nova.imgAlt,function(v){S.nova.imgAlt=v;refresh();}));
+    var al=el('div','seclbl');al.textContent='Articles';body.appendChild(al);
+    var novaList=el('div','rep-container');
+    novaList.appendChild(mkRepList(S.nova.items,'title',true));
+    body.appendChild(novaList);
+    wireDrag(novaList,S.nova.items);
+    var addI=el('button','btn btnadd btnsm');addI.textContent='+ Add article';
+    addI.onclick=function(){S.nova.items.push({title:'',body:'',lt:'',url:'',imgUrl:'',imgAlt:''});renderSB();refresh();};
+    body.appendChild(addI);
+  }, novaLE.tog));
+
+  // AT GESDA
+  var gesdaLE=mkLabelEditor(S.gesda.label,S.gesda.sub,function(v){S.gesda.label=v;refresh();},function(v){S.gesda.sub=v;refresh();},'At GESDA','Latest updates from us');
+  sb.appendChild(mkCard('gesda','#0d1f3c','At GESDA',true,function(body) {
+    body.appendChild(gesdaLE.panel);
+    body.appendChild(mkField('Section image URL','url',S.gesda.imgUrl,function(v){S.gesda.imgUrl=v;refresh();}));
+    body.appendChild(mkField('Image alt text','text',S.gesda.imgAlt,function(v){S.gesda.imgAlt=v;refresh();}));
+    var gesdaList=el('div','rep-container');
+    gesdaList.appendChild(mkRepList(S.gesda.items,'title',true));
+    body.appendChild(gesdaList);
+    wireDrag(gesdaList,S.gesda.items);
+    var addI=el('button','btn btnadd btnsm');addI.textContent='+ Add item';
+    addI.onclick=function(){S.gesda.items.push({title:'',body:'',lt:'',url:'',imgUrl:'',imgAlt:''});renderSB();refresh();};
+    body.appendChild(addI);
+  }, gesdaLE.tog));
+
+  // IN THE NEWS
+  var newsLE=mkLabelEditor(S.news.label,S.news.sub,function(v){S.news.label=v;refresh();},function(v){S.news.sub=v;refresh();},'In the News','Science diplomacy in the world press');
+  sb.appendChild(mkCard('news','#c9a84c','In the News',true,function(body) {
+    body.appendChild(newsLE.panel);
+    body.appendChild(mkField('Section image URL','url',S.news.imgUrl,function(v){S.news.imgUrl=v;refresh();}));
+    body.appendChild(mkField('Image alt text','text',S.news.imgAlt,function(v){S.news.imgAlt=v;refresh();}));
+    var newsList=el('div','rep-container');
+    newsList.appendChild(mkRepList(S.news.items,'bold',true));
+    body.appendChild(newsList);
+    wireDrag(newsList,S.news.items);
+    var addI=el('button','btn btnadd btnsm');addI.textContent='+ Add item';
+    addI.onclick=function(){S.news.items.push({bold:'',body:'',lt:'',url:'',imgUrl:'',imgAlt:''});renderSB();refresh();};
+    body.appendChild(addI);
+  }, newsLE.tog));
+}
+
+// ── HTML generator (no template literals, pure string concat) ─────────────────
+function parseHeadline(raw) {
+  return (raw||'').split('\n').map(function(line,i,arr) {
+    var parsed=line.replace(/<b:\s*([^>]+)>/g,function(_,t) {
+      return '<em style="color:'+eT+';font-style:italic;">'+t.trim()+'</em>';
+    });
+    return parsed+(i<arr.length-1?'<br/>':'');
+  }).join('');
+}
+
+function imgHTML(item) {
+  if(!item||!item.imgUrl) return '';
+  return '<tr><td style="padding-top:16px;padding-bottom:14px;">'
+    +'<img src="'+item.imgUrl+'" alt="'+(item.imgAlt||'')+'" width="560" '
+    +'style="display:block;width:100%;max-width:560px;height:auto;"/>'
+    +'</td></tr>';
+}
+
+function stag(label,bg,color,sub) {
+  return '<span style="display:inline-block;background:'+bg+';color:'+color
+    +';font-size:10px;font-weight:bold;letter-spacing:.16em;text-transform:uppercase'
+    +';padding:4px 10px 3px;'+eSAN+';">'+label+'</span>'
+    +'<span style="font-size:11px;color:'+eMU+';font-style:italic;padding-left:8px;'+eSAN+';">'+sub+'</span>';
+}
+
+function gRow(item,isLast) {
+  var bd=isLast?'':'border-bottom:1px solid '+eRULE+';';
+  return '<tr><td style="padding:20px 0;'+bd+'">'
+    +'<h2 style="margin:0 0 7px 0;'+eSER+';font-size:17px;font-weight:bold;line-height:1.3;color:'+eN+';">'+item.title+'</h2>'
+    +'<p style="margin:0 0 9px 0;font-size:13px;line-height:1.65;color:'+eBC+';'+eSAN+';">'+item.body+'</p>'
+    +'<a href="'+item.url+'" style="font-size:12px;font-weight:bold;color:'+eT+';text-decoration:none;'+eSAN+';">'+item.lt+' &#8599;</a>'
+    +'</td></tr>';
+}
+
+function nRow(item,isLast) {
+  var bd=isLast?'':'border-bottom:1px solid '+eRULE+';';
+  return '<tr><td style="padding:14px 0;'+bd+'">'
+    +'<p style="margin:0;font-size:13px;line-height:1.65;color:'+eBC+';'+eSAN+';">'
+    +'<strong style="color:'+eN+';">'+item.bold+'</strong> '+item.body
+    +' <a href="'+item.url+'" style="font-weight:bold;color:'+eT+';text-decoration:none;'+eSAN+';">'+item.lt+' &#8599;</a>'
+    +'</p></td></tr>';
+}
+
+function secHasBelow(idx) {
+  var list=[S.nova.on,S.gesda.on,S.news.on];
+  for(var i=idx+1;i<list.length;i++) { if(list[i]) return true; }
+  return false;
+}
+
+function generateHTML() {
+  var s=S;
+  var headlineHTML=parseHeadline(s.hero.headline);
+  var bulletRows=s.hero.bullets.map(function(b) {
+    return '<tr><td style="padding:4px 0;font-size:13px;color:'+eBL+';line-height:1.6;'+eSAN+';">'
+      +'<span style="color:'+eG+';padding-right:8px;">&#8594;</span>'+b+'</td></tr>';
+  }).join('');
+
+  var novaHTML='';
+  if(s.nova.on) {
+    var novaRows=s.nova.items.map(function(it,i) {
+      var isLast=i===s.nova.items.length-1;
+      var bd=isLast?'':'border-bottom:1px solid '+eRULE+';';
+      return '<tr><td style="padding-bottom:4px;'+(i>0?'padding-top:18px;':'')+bd+'">'
+        +'<h2 style="margin:0 0 7px 0;'+eSER+';font-size:17px;font-weight:bold;line-height:1.3;color:'+eN+';">'+it.title+'</h2>'
+        +'<p style="margin:0 0 9px 0;font-size:13px;line-height:1.65;color:'+eBC+';'+eSAN+';">'+it.body+'</p>'
+        +'<a href="'+it.url+'" style="font-size:12px;font-weight:bold;color:'+eT+';text-decoration:none;'+eSAN+';">'+it.lt+' &#8599;</a>'
+        +'</td></tr>';
+    }).join('');
+    var sectionImg=(s.nova.imgUrl&&s.nova.items.length>0&&!s.nova.items[0].imgUrl)
+      ?'<tr><td style="padding-top:18px;padding-bottom:14px;"><img class="tanker-img" src="'+s.nova.imgUrl+'" alt="'+s.nova.imgAlt+'" width="560" style="display:block;width:100%;max-width:560px;height:auto;"/></td></tr>':'';
+    var bd=secHasBelow(0)?'border-bottom:1px solid '+eRULE+';':'';
+    novaHTML='<tr><td class="pad" style="padding:0 36px 28px 36px;'+bd+'">'
+      +'<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%">'
+      +'<tr><td style="padding:24px 0 14px 0;border-bottom:2px solid '+eN+';">'+stag(s.nova.label,eT,eW,s.nova.sub)+'</td></tr>'
+      +sectionImg+novaRows+'</table></td></tr>';
+  }
+
+  var gesdaHTML='';
+  if(s.gesda.on) {
+    var rows=s.gesda.items.map(function(it,i){return gRow(it,i===s.gesda.items.length-1);}).join('');
+    var gesdaSectionImg=s.gesda.imgUrl
+      ?'<tr><td style="padding-top:18px;padding-bottom:14px;"><img class="tanker-img" src="'+s.gesda.imgUrl+'" alt="'+(s.gesda.imgAlt||'')+'" width="560" style="display:block;width:100%;max-width:560px;height:auto;"/></td></tr>':'';
+    var bd=secHasBelow(1)?'border-bottom:1px solid '+eRULE+';':'';
+    gesdaHTML='<tr><td class="pad" style="padding:0 36px 28px 36px;'+bd+'">'
+      +'<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%">'
+      +'<tr><td style="padding:24px 0 14px 0;border-bottom:2px solid '+eN+';">'+stag(s.gesda.label,eN,eW,s.gesda.sub)+'</td></tr>'
+      +gesdaSectionImg+rows+'</table></td></tr>';
+  }
+
+  var newsHTML='';
+  if(s.news.on) {
+    var rows=s.news.items.map(function(it,i){return nRow(it,i===s.news.items.length-1);}).join('');
+    var newsSectionImg=s.news.imgUrl
+      ?'<tr><td style="padding-top:18px;padding-bottom:14px;"><img class="tanker-img" src="'+s.news.imgUrl+'" alt="'+(s.news.imgAlt||'')+'" width="560" style="display:block;width:100%;max-width:560px;height:auto;"/></td></tr>':'';
+    newsHTML='<tr><td class="pad" style="padding:0 36px 28px 36px;">'
+      +'<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%">'
+      +'<tr><td style="padding:24px 0 14px 0;border-bottom:2px solid '+eN+';">'+stag(s.news.label,eG,eN,s.news.sub)+'</td></tr>'
+      +newsSectionImg+rows+'</table></td></tr>';
+  }
+
+  var out = [];
+  out.push('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">');
+  out.push('<html xmlns="http://www.w3.org/1999/xhtml" lang="en">');
+  out.push('<head>');
+  out.push('<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>');
+  out.push('<meta name="viewport" content="width=device-width,initial-scale=1.0"/>');
+  out.push('<title>GESDA Newsletter</title>');
+  out.push('<style type="text/css">');
+  out.push('@media only screen and (max-width:640px){');
+  out.push('  .wrapper{width:100%!important;max-width:100%!important}');
+  out.push('  .inner{width:100%!important}');
+  out.push('  .pad{padding-left:20px!important;padding-right:20px!important}');
+  out.push('  .tanker-img{width:100%!important;height:auto!important}');
+  out.push('  .foot-logo{display:none!important}');
+  out.push('}');
+  out.push('</style></head>');
+  out.push('<body style="margin:0;padding:0;background-color:'+eBG+';">');
+  out.push('<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:'+eBG+';">');
+  out.push('<tr><td align="center" valign="top" style="padding:24px 8px;">');
+  out.push('<table class="wrapper" border="0" cellpadding="0" cellspacing="0" width="640" style="width:100%;max-width:640px;background-color:#fff;border:1px solid '+eRULE+';">');
+  out.push('<tr><td bgcolor="'+eN+'" style="padding:0;border-bottom:3px solid '+eT+';background-color:'+eN+';">');
+  out.push('<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%"><tr>');
+  out.push('<td style="padding:20px 28px;vertical-align:middle;">');
+  out.push('<img src="'+eLOGO+'" alt="GESDA" width="69" height="32" style="display:block;width:69px;height:32px;"/>');
+  out.push('</td>');
+  out.push('<td align="right" style="padding:20px 28px;vertical-align:middle;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:'+eHD+';'+eSAN+';">');
+  out.push(s.header.date);
+  out.push('</td></tr></table></td></tr>');
+  out.push('<tr><td bgcolor="'+eN+'" class="pad" style="padding:32px 36px 36px 36px;background-color:'+eN+';">');
+  out.push('<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%">');
+  out.push('<tr><td style="'+eSER+';font-size:24px;font-weight:bold;line-height:1.28;color:#fff;padding-bottom:16px;">');
+  out.push(headlineHTML);
+  out.push('</td></tr>');
+  out.push('<tr><td style="border-top:1px solid '+eHR+';padding-top:12px;">');
+  out.push('<table border="0" cellpadding="0" cellspacing="0" width="100%">');
+  out.push(bulletRows);
+  out.push('</table></td></tr></table></td></tr>');
+  out.push(novaHTML);
+  out.push(gesdaHTML);
+  out.push(newsHTML);
+  out.push('<tr><td bgcolor="'+eN+'" class="pad" style="padding:22px 36px;background-color:'+eN+';">');
+  out.push('<table class="inner" border="0" cellpadding="0" cellspacing="0" width="100%"><tr>');
+  out.push('<td style="vertical-align:middle;">');
+  out.push('<p style="margin:0;font-size:10px;color:'+eFT+';'+eSAN+';line-height:1.7;">');
+  out.push('&copy; '+new Date().getFullYear()+' GESDA &#8212; Geneva Science and Diplomacy Anticipator<br/>');
+  out.push('<a href="*|UNSUB|*" style="color:'+eT+';text-decoration:none;">Unsubscribe</a>');
+  out.push('&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="https://gesda.global" style="color:'+eT+';text-decoration:none;">gesda.global</a>');
+  out.push('&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="#" style="color:'+eT+';text-decoration:none;">Manage preferences</a><br/>');
+  out.push('GESDA &#8212; Maison de la Paix, Chemin Eug&#232;ne-Rigot 2, 1202 Geneva, Switzerland');
+  out.push('</p></td>');
+  out.push('<td class="foot-logo" align="right" style="vertical-align:middle;">');
+  out.push('<img src="'+eLOGO+'" alt="GESDA" width="52" height="24" style="display:block;width:52px;height:24px;opacity:.5;"/>');
+  out.push('</td></tr></table></td></tr>');
+  out.push('</table></td></tr></table>\n</body>\n</html>');
+  return out.join('\n');
+}
+
+// ── Preview / copy / zoom ──────────────────────────────────────────────────────
+function refresh() {
+  var html = generateHTML();
+  var f = document.getElementById('pf');
+  // srcdoc works reliably across all browsers and file:// / GitHub Pages
+  f.srcdoc = html;
+}
+
+function setZoom(z) {
+  document.getElementById('zd').classList.toggle('on',z==='d');
+  document.getElementById('zm').classList.toggle('on',z==='m');
+  document.getElementById('pf').style.width=z==='m'?'390px':'700px';
+  refresh();
+}
+
+function copyHTML() {
+  navigator.clipboard.writeText(generateHTML()).then(function() {
+    var b=document.getElementById('cbtn');
+    b.classList.add('ok');b.textContent='\u2713 Copied!';
+    toast('HTML copied \u2014 paste into Mailchimp');
+    setTimeout(function(){b.classList.remove('ok');b.innerHTML='&#8856; Copy HTML';},2500);
+  });
+}
+
+function toast(msg) {
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3000);
+}
+
+function resetAll() {
+  if(!confirm('Reset all fields to May 2026 defaults?')) return;
+  S=defaultState(); renderSB(); refresh(); toast('Reset to defaults');
+}
+
+renderSB();
+refresh();
+
+// ── Mailchimp integration ─────────────────────────────────────────────────────
+
+var CFG_KEYS = ['worker','apikey','fromname','replyto'];
+
+function loadSettings() {
+  CFG_KEYS.forEach(function(k) {
+    var el = document.getElementById('cfg-'+k);
+    if(el) el.value = localStorage.getItem('mc_'+k) || '';
+  });
+}
+
+function saveSettings() {
+  CFG_KEYS.forEach(function(k) {
+    var el = document.getElementById('cfg-'+k);
+    if(el) localStorage.setItem('mc_'+k, el.value.trim());
+  });
+  setStatus('settings-status', 'ok', 'Settings saved.');
+  setTimeout(closeSettings, 800);
+}
+
+function getConfig() {
+  var cfg = {};
+  CFG_KEYS.forEach(function(k) { cfg[k] = localStorage.getItem('mc_'+k) || ''; });
+  return cfg;
+}
+
+function setStatus(id, type, msg) {
+  var el = document.getElementById(id);
+  el.className = 'status-box ' + type;
+  el.textContent = msg;
+}
+
+function openSettings() {
+  loadSettings();
+  document.getElementById('settings-status').className = 'status-box';
+  document.getElementById('settings-overlay').classList.add('show');
+}
+
+function closeSettings(e) {
+  if(e && e.target !== document.getElementById('settings-overlay')) return;
+  document.getElementById('settings-overlay').classList.remove('show');
+}
+
+function openSend() {
+  var cfg = getConfig();
+  if(!cfg.worker || !cfg.apikey) {
+    toast('Set your Worker URL and API key in ⚙ Settings first');
+    return;
+  }
+  document.getElementById('send-status').className = 'status-box';
+  document.getElementById('snd-subject').value = 'GESDA Newsletter \u2014 ' + S.header.date;
+  document.getElementById('snd-preview').value = '';
+  document.getElementById('snd-btn').disabled = true;
+  document.getElementById('send-overlay').classList.add('show');
+  loadAudiences(cfg);
+}
+
+function closeSend(e) {
+  if(e && e.target !== document.getElementById('send-overlay')) return;
+  document.getElementById('send-overlay').classList.remove('show');
+}
+
+function loadAudiences(cfg) {
+  setStatus('send-status', 'info', 'Loading audiences\u2026');
+  fetch(cfg.worker, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apiKey: cfg.apikey, action: 'getLists' })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    var sel = document.getElementById('snd-list');
+    sel.innerHTML = '';
+    if(data.lists && data.lists.length) {
+      data.lists.forEach(function(l) {
+        var opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = l.name;
+        sel.appendChild(opt);
+      });
+      document.getElementById('snd-btn').disabled = false;
+      document.getElementById('send-status').className = 'status-box';
+    } else if(data.error) {
+      setStatus('send-status','err','Error: ' + data.error);
+    } else {
+      setStatus('send-status','err','No audiences found. Check your API key.');
+    }
+  })
+  .catch(function(e) {
+    setStatus('send-status','err','Could not reach worker: ' + e.message);
+  });
+}
+
+function sendToMailchimp() {
+  var cfg = getConfig();
+  var subject  = document.getElementById('snd-subject').value.trim();
+  var preview  = document.getElementById('snd-preview').value.trim();
+  var listId   = document.getElementById('snd-list').value;
+
+  if(!subject) { setStatus('send-status','err','Please enter a subject line.'); return; }
+  if(!listId)  { setStatus('send-status','err','Please select an audience.'); return; }
+
+  var btn = document.getElementById('snd-btn');
+  btn.disabled = true;
+  btn.textContent = 'Creating\u2026';
+  setStatus('send-status','info','Creating campaign draft in Mailchimp\u2026');
+
+  fetch(cfg.worker, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      apiKey: cfg.apikey,
+      action: 'createCampaign',
+      payload: {
+        listId:      listId,
+        subject:     subject,
+        previewText: preview,
+        fromName:    cfg.fromname || 'GESDA',
+        replyTo:     cfg.replyto || '',
+        html:        generateHTML()
+      }
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    btn.textContent = '\u2709 Create draft';
+    if(data.id) {
+      var link = 'https://login.mailchimp.com/';
+      if(data.editUrl) link = data.editUrl;
+      setStatus('send-status','ok',
+        'Draft created! Campaign ID: ' + data.id + '. Open Mailchimp to review and schedule.');
+      btn.disabled = false;
+      // Add open link
+      var a = document.createElement('a');
+      a.href = 'https://login.mailchimp.com/';
+      a.target = '_blank';
+      a.textContent = ' Open Mailchimp \u2192';
+      a.style.cssText = 'color:#00a9a5;font-weight:600;font-size:12px;';
+      document.getElementById('send-status').appendChild(a);
+    } else {
+      setStatus('send-status','err',
+        'Error: ' + (data.error || JSON.stringify(data.detail || data)));
+      btn.disabled = false;
+    }
+  })
+  .catch(function(e) {
+    setStatus('send-status','err','Request failed: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '\u2709 Create draft';
+  });
+}
+
+
+// ── Mailchimp integration ─────────────────────────────────────────────────────
+var MC_KEYS = ['worker','apikey','fromname','replyto'];
+
+function loadCfg()  { MC_KEYS.forEach(function(k){ var e=document.getElementById('cfg-'+k); if(e) e.value=localStorage.getItem('mc_'+k)||''; }); }
+function saveCfg()  { MC_KEYS.forEach(function(k){ var e=document.getElementById('cfg-'+k); if(e) localStorage.setItem('mc_'+k,e.value.trim()); }); }
+function getCfg()   { var c={}; MC_KEYS.forEach(function(k){ c[k]=localStorage.getItem('mc_'+k)||''; }); return c; }
+
+function setSt(id,type,msg) { var e=document.getElementById(id); e.className='sbox '+type; e.textContent=msg; }
+
+function openSettings() {
+  loadCfg();
+  document.getElementById('stg-status').className='sbox';
+  document.getElementById('settings-overlay').classList.add('show');
+}
+function closeSettings(e) {
+  if(e && e.target!==document.getElementById('settings-overlay')) return;
+  document.getElementById('settings-overlay').classList.remove('show');
+}
+function saveSettings() {
+  saveCfg();
+  setSt('stg-status','ok','Settings saved.');
+  setTimeout(closeSettings, 900);
+}
+
+function openSend() {
+  var cfg=getCfg();
+  if(!cfg.worker||!cfg.apikey){ toast('Set your Worker URL and API key in \u2699 Settings first'); return; }
+  document.getElementById('snd-status').className='sbox';
+  document.getElementById('snd-subject').value='GESDA Newsletter \u2014 '+S.header.date;
+  document.getElementById('snd-preview').value='';
+  document.getElementById('snd-btn').disabled=true;
+  document.getElementById('send-overlay').classList.add('show');
+  setSt('snd-status','info','Loading audiences\u2026');
+  fetch(cfg.worker,{ method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({apiKey:cfg.apikey, action:'getLists'}) })
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var sel=document.getElementById('snd-list'); sel.innerHTML='';
+    if(data.lists&&data.lists.length){
+      data.lists.forEach(function(l){ var o=document.createElement('option'); o.value=l.id; o.textContent=l.name; sel.appendChild(o); });
+      document.getElementById('snd-btn').disabled=false;
+      document.getElementById('snd-status').className='sbox';
+    } else { setSt('snd-status','err','Error: '+(data.error||'No audiences found. Check your API key.')); }
+  })
+  .catch(function(e){ setSt('snd-status','err','Could not reach worker: '+e.message); });
+}
+function closeSend(e) {
+  if(e&&e.target!==document.getElementById('send-overlay')) return;
+  document.getElementById('send-overlay').classList.remove('show');
+}
+
+function sendToMailchimp() {
+  var cfg=getCfg();
+  var subject=document.getElementById('snd-subject').value.trim();
+  var preview=document.getElementById('snd-preview').value.trim();
+  var listId=document.getElementById('snd-list').value;
+  if(!subject){ setSt('snd-status','err','Please enter a subject line.'); return; }
+  if(!listId){  setSt('snd-status','err','Please select an audience.'); return; }
+  var btn=document.getElementById('snd-btn');
+  btn.disabled=true; btn.textContent='Creating\u2026';
+  setSt('snd-status','info','Creating campaign draft in Mailchimp\u2026');
+  fetch(cfg.worker,{ method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ apiKey:cfg.apikey, action:'createCampaign',
+      payload:{ listId:listId, subject:subject, previewText:preview,
+                fromName:cfg.fromname||'GESDA', replyTo:cfg.replyto||'',
+                html:generateHTML() }}) })
+  .then(function(r){return r.json();})
+  .then(function(data){
+    btn.textContent='\u2709 Create draft';
+    if(data.id){
+      setSt('snd-status','ok','Draft created! Campaign ID: '+data.id+'. Open Mailchimp to review and schedule it.');
+      var a=document.createElement('a'); a.href='https://login.mailchimp.com/'; a.target='_blank';
+      a.textContent=' Open Mailchimp \u2192'; a.style.cssText='color:#00a9a5;font-weight:600;font-size:12px;display:inline-block;margin-top:4px;';
+      document.getElementById('snd-status').appendChild(a);
+      btn.disabled=false;
+    } else {
+      setSt('snd-status','err','Error: '+(data.error||JSON.stringify(data.detail||data)));
+      btn.disabled=false;
+    }
+  })
+  .catch(function(e){ setSt('snd-status','err','Request failed: '+e.message); btn.disabled=false; btn.textContent='\u2709 Create draft'; });
+}
+</script>
+
+<!-- Settings modal -->
+<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">⚙ Mailchimp Settings</div>
+    <div class="modal-sub">Stored in your browser — never sent anywhere except to the Cloudflare Worker you control.</div>
+    <hr class="modal-sep"/>
+    <div class="modal-row">
+      <label>Cloudflare Worker URL</label>
+      <input type="text" id="cfg-worker" placeholder="https://gesda-mc.yourname.workers.dev"/>
+    </div>
+    <div class="modal-row">
+      <label>Mailchimp API Key</label>
+      <input type="text" id="cfg-apikey" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-us6"/>
+    </div>
+    <div class="modal-row">
+      <label>From name</label>
+      <input type="text" id="cfg-fromname" placeholder="GESDA"/>
+    </div>
+    <div class="modal-row">
+      <label>Reply-to email</label>
+      <input type="text" id="cfg-replyto" placeholder="newsletter@gesda.global"/>
+    </div>
+    <div id="settings-status" class="status-box"></div>
+    <div class="modal-foot">
+      <button class="btn btng" onclick="closeSettings()">Cancel</button>
+      <button class="btn btnp" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send modal -->
+<div class="overlay" id="send-overlay" onclick="closeSend(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">&#9993; Create Mailchimp Draft</div>
+    <div class="modal-sub">This will create a new campaign draft in your Mailchimp account. You can review and schedule it there.</div>
+    <hr class="modal-sep"/>
+    <div class="modal-row">
+      <label>Subject line</label>
+      <input type="text" id="snd-subject" placeholder="GESDA Newsletter — May 2026"/>
+    </div>
+    <div class="modal-row">
+      <label>Preview text (optional)</label>
+      <input type="text" id="snd-preview" placeholder="Science diplomacy stories from GESDA"/>
+    </div>
+    <div class="modal-row">
+      <label>Audience</label>
+      <select id="snd-list"><option value="">— loading… —</option></select>
+    </div>
+    <div id="send-status" class="status-box"></div>
+    <div class="modal-foot">
+      <button class="btn btng" onclick="closeSend()">Cancel</button>
+      <button class="send-btn" id="snd-btn" onclick="sendToMailchimp()">&#9993; Create draft</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">&#9881; Mailchimp Settings</div>
+    <div class="modal-sub">Stored in your browser only. Never sent except to your own Cloudflare Worker.</div>
+    <hr class="modal-sep"/>
+    <div class="modal-row"><label>Cloudflare Worker URL</label><input type="text" id="cfg-worker" placeholder="https://gesda-mc.yourname.workers.dev"/></div>
+    <div class="modal-row"><label>Mailchimp API Key</label><input type="text" id="cfg-apikey" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx-us6"/></div>
+    <div class="modal-row"><label>From name</label><input type="text" id="cfg-fromname" placeholder="GESDA"/></div>
+    <div class="modal-row"><label>Reply-to email</label><input type="text" id="cfg-replyto" placeholder="newsletter@gesda.global"/></div>
+    <div id="stg-status" class="sbox"></div>
+    <div class="modal-foot">
+      <button class="btn btng" onclick="closeSettings()">Cancel</button>
+      <button class="btn btnp" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send modal -->
+<div class="overlay" id="send-overlay" onclick="closeSend(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">&#9993; Create Mailchimp Draft</div>
+    <div class="modal-sub">Creates a campaign draft in Mailchimp. You review and schedule it there.</div>
+    <hr class="modal-sep"/>
+    <div class="modal-row"><label>Subject line</label><input type="text" id="snd-subject" placeholder="GESDA Newsletter — May 2026"/></div>
+    <div class="modal-row"><label>Preview text (optional)</label><input type="text" id="snd-preview" placeholder="Science diplomacy stories from GESDA"/></div>
+    <div class="modal-row"><label>Audience</label><select id="snd-list"><option value="">— loading… —</option></select></div>
+    <div id="snd-status" class="sbox"></div>
+    <div class="modal-foot">
+      <button class="btn btng" onclick="closeSend()">Cancel</button>
+      <button class="sndbtn" id="snd-btn" onclick="sendToMailchimp()" disabled>&#9993; Create draft</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
